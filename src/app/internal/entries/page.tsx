@@ -1,5 +1,8 @@
 import { prisma } from "@/lib/prisma";
 
+export const revalidate = 0; 
+export const fetchCache = "no-store"; 
+
 export default async function page() {
   const entries = await prisma.entries.findMany();
 

@@ -3,6 +3,9 @@ import React from "react";
 import Form from "./form";
 import Delete from "./delete";
 
+export const revalidate = 0; 
+export const fetchCache = "no-store"; 
+
 async function Page() {
   const questions = await prisma.questions.findMany({});
 
