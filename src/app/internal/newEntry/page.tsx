@@ -1,8 +1,8 @@
 import { prisma } from "@/lib/prisma";
 import React, { useState } from "react";
 import Form from "./form";
-export const revalidate = 0; 
-export const fetchCache = "no-store"; 
+export const revalidate = 0;
+export const fetchCache = "force-no-store";
 async function Page() {
   const questions = await prisma.questions.findMany({
     orderBy: {
