@@ -3,7 +3,7 @@ import React from "react";
 import Form from "./form";
 import Delete from "./delete";
 
-export const revalidate = 0; 
+export const dynamic = "force-dynamic";
 export const fetchCache = "force-no-store"; 
 
 async function Page() {
