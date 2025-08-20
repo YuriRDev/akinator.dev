@@ -5,14 +5,21 @@ export async function POST(req: Request) {
   try {
     const body = await req.json();
 
-    await prisma.entries.create({
+    const entry = await prisma.entries.create({
       data: {
         photo: "OFFLINE",
         name: body.name as string,
         description: body.description as string,
-        //@ts-ignore
-        respostas: JSON.stringify(body.respostas),
       },
+    });
+
+    await prisma.questionsEntries.createMany({
+      data: body.respostas.map((resposta: any) => ({
+        yes: resposta.answer ? 100 : 1,
+        no: resposta.answer ? 1 : 100,
+        questionsId: resposta.question.id,
+        entriesId: entry.id,
+      })),
     });
 
     return NextResponse.json({ ok: true });

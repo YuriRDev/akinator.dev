@@ -9,14 +9,64 @@ datasource db {
 }
 
 model Questions {
-  id       Int    @id @default(autoincrement())
-  question String
+  id               Int                @id @default(autoincrement())
+  question         String
+  QuestionsEntries QuestionsEntries[]
 }
 
 model Entries {
-  id          String @id @default(uuid())
+  id               String             @id @default(uuid())
+  name             String
+  description      String
+  photo            String
+  QuestionsEntries QuestionsEntries[]
+  Session          Session[]
+}
+
+model QuestionsEntries {
+  id      Int @id @default(autoincrement())
+
+  // Default should be 1 for Laplace noise
+  yes     Int @default(1)
+  no      Int @default(1)
+  unknown Int @default(1)
+
+  entry       Entries   @relation(fields: [entriesId], references: [id], onDelete: Cascade)
+  question    Questions @relation(fields: [questionsId], references: [id], onDelete: Cascade)
+  questionsId Int
+  entriesId   String
+}
+
+enum Role {
+  INPROGRESS
+  GUESSED
+  FAILED
+}
+
+model PendingEntries {
+  id          Int    @id @default(autoincrement())
   name        String
   description String
-  photo       String
-  respostas   String
+
+  session   Session @relation(fields: [sessionId], references: [id])
+  sessionId String
+}
+
+model Session {
+  id          String @id @default(uuid())
+  status      Role   @default(INPROGRESS)
+  currentStep Int    @default(0)
+
+  // When status is "GUESSED" this guess represents the guess.
+  // When status is "FAILED" this guess represents the wanted guess.
+  // But, if it's empty, the "wanted guess" may be found in "PendingEntries"
+  guess Entries? @relation(fields: [entriesId], references: [id])
+
+  // All the previous decisions made in the game, think of this like
+  // a backtracking decision.
+  steps Json
+
+  startedAt      DateTime         @default(now())
+  entriesId      String
+  PendingEntries PendingEntries[]
 }

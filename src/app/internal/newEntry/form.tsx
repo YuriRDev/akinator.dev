@@ -1,4 +1,8 @@
 "use client";
+import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import { Label } from "@radix-ui/react-label";
 import axios from "axios";
 import React, { useState } from "react";
 
@@ -29,7 +33,7 @@ function Form({ questions }: FormProps) {
         .post("/api/entry", {
           name,
           description,
-          respostas,
+          respostas: [...respostas, { question: questions[atual], answer }],
         })
         .then(() => {
           alert("Salvo com sucesso");
@@ -45,15 +49,15 @@ function Form({ questions }: FormProps) {
   return (
     <div className="mt-4">
       <div className="flex flex-col gap-2">
-        <input
-          className="bg-neutral-700 p-2 w-full rounded-lg"
+        <Label>Nome da pessoa</Label>
+        <Input
           type="text"
           placeholder="Nome da pessoa"
           value={name}
           onChange={(e) => setName(e.target.value)}
         />
-        <input
-          className="bg-neutral-700 p-2 w-full rounded-lg"
+        <Label>Descrição</Label>
+        <Input
           type="text"
           placeholder="Descrição"
           value={description}
@@ -61,7 +65,7 @@ function Form({ questions }: FormProps) {
         />
       </div>
 
-      <div className="mt-4 bg-neutral-800 rounded-lg flex flex-col items-center p-2">
+      <Card className="mt-4 flex flex-col items-center p-2">
         <p>
           {atual + 1}/{questions.length}
         </p>
@@ -83,7 +87,18 @@ function Form({ questions }: FormProps) {
             SIM
           </div>
         </div>
-      </div>
+
+        {atual > 0 && (
+          <Button
+            onClick={() => {
+              setAtual(atual - 1);
+              setRespostas(respostas.slice(0, -1));
+            }}
+          >
+            Voltar
+          </Button>
+        )}
+      </Card>
     </div>
   );
 }
