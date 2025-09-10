@@ -78,22 +78,12 @@ export const followUpQuestion = async (
 ) => {
   const entries = unsortedEntries.sort((a, b) => b.weight - a.weight);
 
-  // Relative Threshold to choose the next questions.
-  // that sucks tbh.
-  let current = entries[0].weight;
-  let i = 0;
-  for (const e of entries) {
-    if (e.weight < current * 0.4) {
-      console.log(`${e.weight} < ${current * 0.4}`);
-      break;
-    } else {
-      console.log(`${e.weight} > ${current * 0.4}`);
-      i++;
-      current = e.weight;
-    }
-  }
-
-  const topEntries = entries.slice(0, i).map((e) => e.id);
+  // Relative Threshold to the first entry.
+  // Tried dynamically based on "previous entries" but didn't work lol.
+  let threshold = entries[0].weight;
+  const topEntries = entries
+    .filter((e) => e.weight >= threshold * 0.7)
+    .map((e) => e.id);
   console.log(`From ${entries.length} to ${topEntries.length} entries`);
 
   const questions = (
