@@ -27,7 +27,7 @@ export default function RootLayout({
       <body
         className={`${geistSans.variable} ${geistMono.variable} antialiased`}
       >
-        <main className="max-w-6xl mx-auto p-4">{children}</main>
+        <main className="max-w-full">{children}</main>
       </body>
     </html>
   );

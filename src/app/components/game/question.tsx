@@ -3,6 +3,7 @@
 import { Button } from "@/components/ui/button";
 import axios from "axios";
 import React from "react";
+import { GridWeighted } from ".";
 
 function Question({
   sessionId,
@@ -11,7 +12,7 @@ function Question({
 }: {
   sessionId: string;
   question: string;
-  onAnswer: (question: string) => void;
+  onAnswer: (question: string, grid: GridWeighted[]) => void;
 }) {
   const handleAnswer = async (answer: string) => {
     await axios
@@ -20,7 +21,7 @@ function Question({
         answer,
       })
       .then((data) => {
-        onAnswer(data.data.question);
+        onAnswer(data.data.question, data.data.grid);
       })
       .catch(() => {
         alert("Erro durante o envio da resposta, olha o console");

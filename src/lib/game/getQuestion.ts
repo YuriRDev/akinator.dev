@@ -1,5 +1,24 @@
 import { prisma } from "../prisma";
 
+// Notes:
+// Previously, all the information gain were based on the questions that DO HAVE ANWERS.
+// For instance "is male" has 14 questions, and a distribution of 50%. (7 yes, 7 no)
+// but "is PL" has 30 questions and a distribuition of 40% (12 yes, 18 no).
+// clearly the second question is better, but the first one has more information gain.
+
+// How do we calculate that?....
+// WEIGHTED INFORMATION GAIN!!!!
+// We calculate the information gain and multiply by the number of "used" entries.
+
+// thinking:
+// a * b = c | A is the information gain, b is the ratio entries, c is the final weighted gain.
+// b = 1 <-> all entries are used.
+// a = 0.5 <-> maximum information gain.
+
+// 0.5 * 1 = 0.5
+// 0.6 * 20/30 = 0.4
+// clearly the first one is better.
+
 export const initialQuestion = async () => {
   const questions = await prisma.questions.findMany({
     include: {
@@ -7,16 +26,23 @@ export const initialQuestion = async () => {
     },
   });
 
+  const totalQuestions = questions.length;
+
   const gain = questions
     .map(({ question, id, QuestionsEntries }) => {
       const yes = QuestionsEntries.filter(({ yes, no }) => yes > no).length;
       const no = QuestionsEntries.filter(({ yes, no }) => no > yes).length;
 
-      const gain = Math.abs(yes - no) / (yes + no);
+      const totalAnswers = yes + no;
+
+      const gain =
+        (Math.abs(yes - no) / totalAnswers) * (totalAnswers / totalQuestions);
 
       return { question, id, gain };
     })
-    .sort((a, b) => a.gain - b.gain);
+    .sort((a, b) => b.gain - a.gain);
+
+  console.log(gain);
 
   return gain[0];
 };
@@ -107,16 +133,23 @@ export const followUpQuestion = async (
     };
   });
 
+  const totalQuestions = questions.length;
+
   const gain = questions
     .map(({ question, id, QuestionsEntries }) => {
       const yes = QuestionsEntries.filter(({ yes, no }) => yes > no).length;
       const no = QuestionsEntries.filter(({ yes, no }) => no > yes).length;
+      const totalAnswers = yes + no;
 
-      const gain = Math.abs(yes - no) / (yes + no);
+      const gain =
+        (Math.abs(yes - no) / (yes + no)) * (totalAnswers / totalQuestions);
 
       return { question, id, gain, yes, no, total: yes + no };
     })
+    .filter(({ gain }) => !isNaN(gain))
     .sort((a, b) => a.gain - b.gain);
+
+  console.log(gain);
 
   return gain[0];
 };

@@ -6,6 +6,7 @@ import { Card } from "@/components/ui/card";
 import { Search } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
+import axios from "axios";
 
 interface BayesData {
   yes: number;
@@ -35,9 +36,6 @@ export default function Chart({ entries, questions }: ChartData) {
   const [searchTerm, setSearchTerm] = useState("");
   const [clicked, setClicked] = useState<string>("");
 
-  const [clickYes, setClickYes] = useState<number>(1);
-  const [clickNo, setClickNo] = useState<number>(1);
-
   const questionSorted = questions.sort((a, b) => a.id - b.id);
 
   const filteredCharacters = useMemo(() => {
@@ -59,7 +57,7 @@ export default function Chart({ entries, questions }: ChartData) {
 
   return (
     <div className="min-h-screen bg-background p-6">
-      <div className="max-w-7xl mx-auto space-y-6">
+      <div className="max-w-full mx-auto space-y-6">
         <Card className="p-4">
           <div className="relative">
             <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-muted-foreground w-4 h-4" />
@@ -110,44 +108,31 @@ export default function Chart({ entries, questions }: ChartData) {
                         {name}
                       </td>
                       {questionSorted.map(({ id }) => {
-                        const { no, unknown, yes } = QuestionsEntries.find(
+                        const {
+                          no,
+                          unknown,
+                          yes,
+                          id: questionEntryId,
+                        } = QuestionsEntries.find(
                           ({ questionsId }) => questionsId === id
                         ) || { no: 0, unknown: 0, yes: 0 };
 
                         const total = yes + no;
                         const yesRatio = yes / total;
 
-                        if (clicked === `${cid}:${id}`) {
-                          return (
-                            <td key={id}>
-                              <div className="flex flex-col gap-0.5">
-                                <Input
-                                  value={clickYes}
-                                  onChange={(e) =>
-                                    setClickYes(Number(e.target.value))
-                                  }
-                                  className="h-6 w-full border-green-400 bg-green-50"
-                                  type="number"
-                                />
-                                <Input
-                                  value={clickNo}
-                                  onChange={(e) =>
-                                    setClickNo(Number(e.target.value))
-                                  }
-                                  className="h-6 w-full border-red-400 bg-red-50"
-                                  type="number"
-                                />
-                                <Button>Save</Button>
-                              </div>
-                            </td>
-                          );
-                        }
                         return (
                           <td
-                            onClick={() => {
-                              setClicked(`${cid}:${id}`);
-                              setClickNo(no);
-                              setClickYes(yes);
+                            onClick={async () => {
+                              await axios
+                                .post(`/api/questionentry`, {
+                                  id: questionEntryId,
+                                })
+                                .then(() => {
+                                  console.log("deleted lol");
+                                })
+                                .catch((err) => {
+                                  alert(err.response.data.error);
+                                });
                             }}
                             key={id}
                             className={cn(
