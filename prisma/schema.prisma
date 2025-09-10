@@ -67,6 +67,6 @@ model Session {
   steps Json
 
   startedAt      DateTime         @default(now())
-  entriesId      String
+  entriesId      String?
   PendingEntries PendingEntries[]
 }

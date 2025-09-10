@@ -5,6 +5,7 @@ import { Input } from "@/components/ui/input";
 import { Card } from "@/components/ui/card";
 import { Search } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { Button } from "@/components/ui/button";
 
 interface BayesData {
   yes: number;
@@ -32,6 +33,10 @@ interface ChartData {
 
 export default function Chart({ entries, questions }: ChartData) {
   const [searchTerm, setSearchTerm] = useState("");
+  const [clicked, setClicked] = useState<string>("");
+
+  const [clickYes, setClickYes] = useState<number>(1);
+  const [clickNo, setClickNo] = useState<number>(1);
 
   const questionSorted = questions.sort((a, b) => a.id - b.id);
 
@@ -92,47 +97,80 @@ export default function Chart({ entries, questions }: ChartData) {
               </thead>
 
               <tbody>
-                {filteredCharacters.map(({ id, name, QuestionsEntries }, i) => (
-                  <tr
-                    key={id}
-                    className={cn(
-                      "hover:bg-muted/30 transition-colors",
-                      i % 2 === 0 && "bg-muted/10"
-                    )}
-                  >
-                    <td className="sticky left-0 bg-background border-r border-border p-3 font-medium">
-                      {name}
-                    </td>
-                    {questionSorted.map(({ id }) => {
-                      const { no, unknown, yes } = QuestionsEntries.find(
-                        ({ questionsId }) => questionsId === id
-                      ) || { no: 0, unknown: 0, yes: 0 };
+                {filteredCharacters.map(
+                  ({ id: cid, name, QuestionsEntries }, i) => (
+                    <tr
+                      key={cid}
+                      className={cn(
+                        "hover:bg-muted/30 transition-colors",
+                        i % 2 === 0 && "bg-muted/10"
+                      )}
+                    >
+                      <td className="sticky left-0 bg-background border-r border-border p-3 font-medium">
+                        {name}
+                      </td>
+                      {questionSorted.map(({ id }) => {
+                        const { no, unknown, yes } = QuestionsEntries.find(
+                          ({ questionsId }) => questionsId === id
+                        ) || { no: 0, unknown: 0, yes: 0 };
 
-                      const total = yes + no + unknown;
-                      const yesRatio = yes / total;
+                        const total = yes + no;
+                        const yesRatio = yes / total;
 
-                      return (
-                        <td
-                          key={id}
-                          className={cn(
-                            "border-r border-border p-2 text-center cursor-pointer transition-colors",
-                            cn(getCellColor({ no, unknown, yes })),
-                            "hover:ring-2 hover:ring-ring/20"
-                          )}
-                        >
-                          <div className="space-y-1">
-                            <div className="text-xs font-medium">{yesRatio.toFixed(2)}%</div>
-                            <div className="text-xs text-muted-foreground">
-                              <span className="text-green-600">{yes}</span> /
-                              <span className="text-red-600">{no}</span> /
-                              <span className="text-gray-600">{unknown}</span>
+                        if (clicked === `${cid}:${id}`) {
+                          return (
+                            <td key={id}>
+                              <div className="flex flex-col gap-0.5">
+                                <Input
+                                  value={clickYes}
+                                  onChange={(e) =>
+                                    setClickYes(Number(e.target.value))
+                                  }
+                                  className="h-6 w-full border-green-400 bg-green-50"
+                                  type="number"
+                                />
+                                <Input
+                                  value={clickNo}
+                                  onChange={(e) =>
+                                    setClickNo(Number(e.target.value))
+                                  }
+                                  className="h-6 w-full border-red-400 bg-red-50"
+                                  type="number"
+                                />
+                                <Button>Save</Button>
+                              </div>
+                            </td>
+                          );
+                        }
+                        return (
+                          <td
+                            onClick={() => {
+                              setClicked(`${cid}:${id}`);
+                              setClickNo(no);
+                              setClickYes(yes);
+                            }}
+                            key={id}
+                            className={cn(
+                              "border-r border-border p-2 text-center cursor-pointer transition-colors",
+                              cn(getCellColor({ no, unknown, yes })),
+                              "hover:ring-2 hover:ring-ring/20"
+                            )}
+                          >
+                            <div className="space-y-1">
+                              <div className="text-xs font-medium">
+                                {yesRatio.toFixed(2)}%
+                              </div>
+                              <div className="text-xs text-muted-foreground">
+                                <span className="text-green-600">{yes}</span> /
+                                <span className="text-red-600">{no}</span>
+                              </div>
                             </div>
-                          </div>
-                        </td>
-                      );
-                    })}
-                  </tr>
-                ))}
+                          </td>
+                        );
+                      })}
+                    </tr>
+                  )
+                )}
               </tbody>
             </table>
           </div>
