@@ -65,7 +65,7 @@ function Guess({
           <div className="flex w-full gap-4 items-center mt-8 justify-center">
             <div
               onClick={handleSubmit}
-              className={`bg-[#2e2e2e] text-white text-xl font-semibold px-18 py-2 cursor-pointer ${
+              className={`bg-[#2e2e2e] text-white text-xl font-semibold w-full text-center py-2 cursor-pointer ${
                 loading ? "bg-[#545454]" : "hover:scale-105"
               } transition-all`}
               style={{
@@ -80,7 +80,7 @@ function Guess({
                 if (current >= 1) setNewGuess(true);
                 else setCurrent(1);
               }}
-              className={`bg-[#2e2e2e] text-white text-xl font-semibold px-18 py-2 cursor-pointer ${
+              className={`bg-[#2e2e2e] text-white text-xl font-semibold w-full text-center py-2 cursor-pointer ${
                 loading ? "bg-[#545454]" : "hover:scale-105"
               } transition-all`}
               style={{
@@ -105,7 +105,7 @@ function Guess({
         height={200}
       />
 
-      <div className="bg-[#D3009B] border-t-12 border-t-[#F866E9] p-4 py-16 pb-8 border-b-12 border-b-[#80015B] rounded-2xl flex flex-col items-center">
+      <div className="bg-[#D3009B] border-t-12 border-t-[#F866E9] p-4 py-8 md:py-16 pb-8 border-b-12 border-b-[#80015B] rounded-2xl flex flex-col items-center">
         <p className="text-center text-2xl font-semibold text-black">
           Não consegui adivinhar {`:[`}
         </p>

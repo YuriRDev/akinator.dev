@@ -17,7 +17,7 @@ export async function POST(req: Request) {
 
     const { sessionId, answer, index } = body.data;
 
-    if (!index && !answer) {
+    if (index == null && answer == null) {
       return NextResponse.json({ error: "Invalid Params" }, { status: 400 });
     }
 

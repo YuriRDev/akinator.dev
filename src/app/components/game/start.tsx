@@ -11,17 +11,18 @@ function StartGame({
   onStart: (session: string, question: string, grid: GridWeighted[]) => void;
 }) {
   const [loading, setLoading] = useState(false);
+  const [err, setErr] = useState(false);
 
   const handleStart = async () => {
     setLoading(true);
+    setErr(false);
     await axios
       .post("/api/game/start")
       .then((data) => {
         onStart(data.data.sessionId, data.data.question, data.data.grid);
       })
-      .catch((err) => {
-        alert("error ao iniciar o jogo, olha o console");
-        console.log(err.response.data.error);
+      .catch(() => {
+        setErr(true);
       })
       .finally(() => {
         setLoading(false);
@@ -33,15 +34,14 @@ function StartGame({
       <div className="absolute top-12 left-0 right-0 bottom-0 bg-[url('/clouds.png')] bg-repeat-x opacity-90" />
 
       <div className="border-8 border-black max-w-3xl w-full rounded-2xl relative">
-        <div className="bg-[#D3009B] border-t-12 border-t-[#F866E9] p-4 py-12 border-b-12 border-b-[#80015B] rounded-2xl">
-          <p className="w-full text-center text-7xl font-bold">AKINATOR DEV</p>
+        <div className="bg-[#D3009B] border-t-12 border-t-[#F866E9] p-4 py-8 md:py-12 border-b-12 border-b-[#80015B] rounded-2xl">
+          <p className="w-full text-center text-5xl md:text-7xl font-bold">AKINATOR DEV</p>
 
-          <p className="text-center text-lg text-neutral-800 mt-1">
-            Pense em algo/alguem relacionado a bolha dev e vou tentar adivinhar
-            😎
+          <p className="text-center text-base md:text-lg text-neutral-800 mt-1">
+            Pense em algo/alguem relacionado a Bolha Dev e vou tentar adivinhar
           </p>
 
-          <div className="flex w-full items-center mt-8 justify-center">
+          <div className="flex w-full items-center mt-8 justify-center flex-col">
             <div
               onClick={handleStart}
               className={`bg-[#2e2e2e] text-white text-xl font-semibold px-18 py-2 cursor-pointer ${
@@ -54,6 +54,11 @@ function StartGame({
             >
               JOGAR
             </div>
+            {err && (
+              <p className="mt-2 text-red-300 font-semibold">
+                Erro ao iniciar o jogo...
+              </p>
+            )}
           </div>
 
           <Image

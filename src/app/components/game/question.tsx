@@ -54,7 +54,7 @@ function Question({
         height={200}
       />
 
-      <div className="bg-[#D3009B] border-t-12 border-t-[#F866E9] p-4 py-16 pb-8 border-b-12 border-b-[#80015B] rounded-2xl">
+      <div className="bg-[#D3009B] border-t-12 border-t-[#F866E9] p-4 py-8 md:py-16 pb-8 border-b-12 border-b-[#80015B] rounded-2xl">
         <p className="text-center text-2xl font-semibold text-black">
           {question}
         </p>
