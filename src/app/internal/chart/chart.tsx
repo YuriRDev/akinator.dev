@@ -5,7 +5,6 @@ import { Input } from "@/components/ui/input";
 import { Card } from "@/components/ui/card";
 import { Search } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { Button } from "@/components/ui/button";
 import axios from "axios";
 
 interface BayesData {
@@ -34,7 +33,6 @@ interface ChartData {
 
 export default function Chart({ entries, questions }: ChartData) {
   const [searchTerm, setSearchTerm] = useState("");
-  const [clicked, setClicked] = useState<string>("");
 
   const questionSorted = questions.sort((a, b) => a.id - b.id);
 

@@ -10,6 +10,8 @@ export async function POST(req: Request) {
         select: {
           id: true,
           name: true,
+          photo: true,
+          description: true,
         },
       })
     ).map((e) => ({ ...e, weight: 0 }));
@@ -25,7 +27,7 @@ export async function POST(req: Request) {
     return NextResponse.json({
       question: question.question,
       sessionId: session.id,
-      grid: entries,
+      grid: entries.slice(0, 3),
     });
   } catch (err) {
     console.log(err);

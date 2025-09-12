@@ -84,15 +84,21 @@ export const calculateWeight = async (
           if (step.answer === "no") e.weight += found.no / total;
         }
       }
-      return { id: e.id, weight: e.weight, name: e.name };
+      const { id, weight, description, photo, name } = e;
+      return { id, weight, description, photo, name };
     })
     .sort((a, b) => b.weight - a.weight);
 
-  return weightedEntries;
+  if (weightedEntries[0].weight * 0.9 > weightedEntries[1].weight) {
+    return { weightedEntries, completed: true };
+  }
+
+  return { weightedEntries, completed: false };
 };
 
 /**
  * Get the follow-up question based on the user's answers
+ * If all the "gains" are 0, it means we cannot differentiate between the top entries and the game ended.
  * @param unsortedEntries Entries with their weights
  */
 export const followUpQuestion = async (
@@ -110,7 +116,6 @@ export const followUpQuestion = async (
   const topEntries = entries
     .filter((e) => e.weight >= threshold * 0.7)
     .map((e) => e.id);
-  console.log(`From ${entries.length} to ${topEntries.length} entries`);
 
   const questions = (
     await prisma.questions.findMany({
@@ -141,15 +146,20 @@ export const followUpQuestion = async (
       const no = QuestionsEntries.filter(({ yes, no }) => no > yes).length;
       const totalAnswers = yes + no;
 
-      const gain =
-        (Math.abs(yes - no) / (yes + no)) * (totalAnswers / totalQuestions);
+      const isGainNull = yes == 0 || no == 0;
+
+      const gain = isGainNull
+        ? 0
+        : (Math.abs(yes - no) / (yes + no)) * (totalAnswers / totalQuestions);
 
       return { question, id, gain, yes, no, total: yes + no };
     })
     .filter(({ gain }) => !isNaN(gain))
-    .sort((a, b) => a.gain - b.gain);
+    .sort((a, b) => a.gain - b.gain)
+    .filter(({ gain }) => gain > 0);
 
-  console.log(gain);
+  // No more questions
+  if (gain.length == 0) return null;
 
   return gain[0];
 };

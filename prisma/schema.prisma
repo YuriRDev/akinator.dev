@@ -24,7 +24,7 @@ model Entries {
 }
 
 model QuestionsEntries {
-  id      Int @id @default(autoincrement())
+  id Int @id @default(autoincrement())
 
   // Default should be 1 for Laplace noise
   yes     Int @default(1)
@@ -43,14 +43,6 @@ enum Role {
   FAILED
 }
 
-model PendingEntries {
-  id          Int    @id @default(autoincrement())
-  name        String
-  description String
-
-  session   Session @relation(fields: [sessionId], references: [id])
-  sessionId String
-}
 
 model Session {
   id          String @id @default(uuid())
@@ -66,7 +58,7 @@ model Session {
   // a backtracking decision.
   steps Json
 
-  startedAt      DateTime         @default(now())
-  entriesId      String?
-  PendingEntries PendingEntries[]
+  startedAt DateTime @default(now())
+  entriesId String?
+  newEntry  String?
 }

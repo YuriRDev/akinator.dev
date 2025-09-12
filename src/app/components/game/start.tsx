@@ -1,15 +1,19 @@
 "use client";
 
-import { Button } from "@/components/ui/button";
 import axios from "axios";
 import { GridWeighted } from ".";
+import Image from "next/image";
+import { useState } from "react";
 
 function StartGame({
   onStart,
 }: {
   onStart: (session: string, question: string, grid: GridWeighted[]) => void;
 }) {
+  const [loading, setLoading] = useState(false);
+
   const handleStart = async () => {
+    setLoading(true);
     await axios
       .post("/api/game/start")
       .then((data) => {
@@ -18,10 +22,81 @@ function StartGame({
       .catch((err) => {
         alert("error ao iniciar o jogo, olha o console");
         console.log(err.response.data.error);
+      })
+      .finally(() => {
+        setLoading(false);
       });
   };
 
-  return <Button onClick={handleStart}>Iniciar Jogo</Button>;
+  return (
+    <>
+      <div className="absolute top-12 left-0 right-0 bottom-0 bg-[url('/clouds.png')] bg-repeat-x opacity-90" />
+
+      <div className="border-8 border-black max-w-3xl w-full rounded-2xl relative">
+        <div className="bg-[#D3009B] border-t-12 border-t-[#F866E9] p-4 py-12 border-b-12 border-b-[#80015B] rounded-2xl">
+          <p className="w-full text-center text-7xl font-bold">AKINATOR DEV</p>
+
+          <p className="text-center text-lg text-neutral-800 mt-1">
+            Pense em algo/alguem relacionado a bolha dev e vou tentar adivinhar
+            😎
+          </p>
+
+          <div className="flex w-full items-center mt-8 justify-center">
+            <div
+              onClick={handleStart}
+              className={`bg-[#2e2e2e] text-white text-xl font-semibold px-18 py-2 cursor-pointer ${
+                loading ? "bg-[#545454]" : "hover:scale-105"
+              } transition-all`}
+              style={{
+                boxShadow:
+                  "0px 5px black, 0px -5px black, 5px 0px black, -5px 0px black, 0px 10px #00000038, 5px 5px #00000038, -5px 5px #00000038, inset 0px 5px #ffffff1f, inset 0px -5px #00000030",
+              }}
+            >
+              JOGAR
+            </div>
+          </div>
+
+          <Image
+            className="h-48 w-36 absolute -top-25 -left-15 object-fill"
+            src="/pixel/akinator.png"
+            alt="Logo"
+            width={200}
+            height={200}
+          />
+
+          <Image
+            className="h-30 w-22 absolute -bottom-10 -right-10 object-fill"
+            src="/pixel/turing.png"
+            alt="Logo"
+            width={200}
+            height={200}
+          />
+
+          <Image
+            className="h-27 w-27 absolute -top-15 -right-8 object-fill"
+            src="/pixel/dev.png"
+            alt="Logo"
+            width={200}
+            height={200}
+          />
+
+          <Image
+            className="h-30 w-28 absolute -bottom-15 -left-13 object-fill"
+            src="/pixel/deyvin.png"
+            alt="Logo"
+            width={200}
+            height={200}
+          />
+        </div>
+      </div>
+
+      <div className="absolute bottom-0 left-0 w-full">
+        <div>
+          <div className="bg-[url('/footer.png')] bg-repeat-x opacity-90 w-full h-24" />
+        </div>
+      </div>
+    </>
+  );
 }
 
 export default StartGame;

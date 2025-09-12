@@ -2,11 +2,13 @@
 import React, { useState } from "react";
 import StartGame from "./start";
 import Question from "./question";
-import GridWeight from "./gridWeigth";
+import Guess from "./guess";
 
 export interface GridWeighted {
   weight: number;
   name: string;
+  photo: string,
+  description: string
 }
 
 export default function Game() {
@@ -15,6 +17,7 @@ export default function Game() {
   const [question, setQuestion] = useState<string | null>(null);
 
   const [grid, setGrid] = useState<GridWeighted[]>([]);
+  const [guesses, setGuesses] = useState<GridWeighted[]>([]);
 
   if (step === "start")
     return (
@@ -23,7 +26,6 @@ export default function Game() {
           setStep("question");
           setSessionId(id);
           setGrid(g);
-          console.log(g);
           setQuestion(question);
         }}
       />
@@ -31,18 +33,25 @@ export default function Game() {
 
   if (step == "question") {
     return (
-      <>
-        <Question
-          sessionId={sessionId!}
-          question={question!}
-          onAnswer={(e, g) => {
-            setQuestion(e);
-            console.log(g);
-            setGrid(g);
-          }}
-        />
-        <GridWeight grid={grid} />
-      </>
+      <Question
+        grid={grid}
+        sessionId={sessionId!}
+        question={question!}
+        onGuess={(g) => {
+          setGuesses(g);
+          setStep("guess");
+        }}
+        onAnswer={(e, g) => {
+          setQuestion(e);
+          setGrid(g);
+        }}
+      />
     );
+  }
+
+  if(step == "guess") {
+    return (
+      <Guess sessionId={sessionId!} guesses={guesses} />
+    )
   }
 }

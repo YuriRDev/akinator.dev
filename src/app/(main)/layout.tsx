@@ -10,11 +10,14 @@ export default function RootLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
-  // url('../img/bg.jpg') no-repeat fixed
   return (
     <div
-      className="bg-cover bg-center"
-      style={{ backgroundImage: "url('/bg.jpg')" }}
+      style={{
+        backgroundSize: "6em 6em",
+        backgroundImage:
+          "linear-gradient(rgba(58, 58, 58, 0.7) .1em, transparent .1em), linear-gradient(90deg, rgba(58, 58, 58, 0.7) .1em, transparent .1em)",
+      }}
+      className="bg-[#1D1D1D]"
     >
       {children}
     </div>
