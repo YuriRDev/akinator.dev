@@ -4,6 +4,7 @@ import axios from "axios";
 import { GridWeighted } from ".";
 import Image from "next/image";
 import { useState } from "react";
+import { GitHubIcon, TwitterIcon, YoutubeIcon } from "@/lib/icons";
 
 function StartGame({
   onStart,
@@ -34,8 +35,10 @@ function StartGame({
       <div className="absolute top-12 left-0 right-0 bottom-0 bg-[url('/clouds.png')] bg-repeat-x opacity-90" />
 
       <div className="border-8 border-black max-w-3xl w-full rounded-2xl relative">
-        <div className="bg-[#D3009B] border-t-12 border-t-[#F866E9] p-4 py-8 md:py-12 border-b-12 border-b-[#80015B] rounded-2xl">
-          <p className="w-full text-center text-5xl md:text-7xl font-bold">AKINATOR DEV</p>
+        <div className="bg-[#D3009B] border-t-12 border-t-[#F866E9] p-4 py-8 md:py-12 md:pb-4 border-b-12 border-b-[#80015B] rounded-2xl">
+          <p className="w-full text-center text-5xl md:text-7xl font-bold">
+            AKINATOR DEV
+          </p>
 
           <p className="text-center text-base md:text-lg text-neutral-800 mt-1">
             Pense em algo/alguem relacionado a Bolha Dev e vou tentar adivinhar
@@ -59,6 +62,18 @@ function StartGame({
                 Erro ao iniciar o jogo...
               </p>
             )}
+          </div>
+
+          <div className="flex items-center justify-center w-full gap-3 mt-6">
+            <a href="https://github.com/YuriRDev/akinator.dev" target="_blank" className="hover:scale-110 transition-all">
+              <GitHubIcon className="size-7" />
+            </a>
+            <a href="https://www.youtube.com/@YuriRDev" target="_blank" className="hover:scale-110 transition-all">
+              <YoutubeIcon className="size-8 text-black" />
+            </a>
+            <a href="https://www.twitter.com/YuriRDev" target="_blank" className="hover:scale-110 transition-all">
+              <TwitterIcon className="size-7 text-black" />
+            </a>
           </div>
 
           <Image
