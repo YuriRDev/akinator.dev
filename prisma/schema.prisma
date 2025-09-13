@@ -43,7 +43,6 @@ enum Role {
   FAILED
 }
 
-
 model Session {
   id          String @id @default(uuid())
   status      Role   @default(INPROGRESS)
@@ -61,4 +60,10 @@ model Session {
   startedAt DateTime @default(now())
   entriesId String?
   newEntry  String?
+}
+
+model Mods {
+  id        Int      @id @default(autoincrement())
+  username  String   @unique
+  hash      String
 }

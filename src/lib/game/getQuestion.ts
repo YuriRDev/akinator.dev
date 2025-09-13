@@ -42,8 +42,6 @@ export const initialQuestion = async () => {
     })
     .sort((a, b) => b.gain - a.gain);
 
-  console.log(gain);
-
   return gain[0];
 };
 

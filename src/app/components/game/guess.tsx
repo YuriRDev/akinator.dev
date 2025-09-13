@@ -34,7 +34,6 @@ function Guess({
       })
       .catch((err) => {
         alert("Erro ao enviar resposta.");
-        console.log("Errr: " + err);
       });
   };
 

@@ -7,19 +7,23 @@ export async function POST(req: Request) {
 
     const entry = await prisma.entries.create({
       data: {
-        photo: "OFFLINE",
+        photo: body.photo,
         name: body.name as string,
         description: body.description as string,
       },
     });
 
     await prisma.questionsEntries.createMany({
-      data: body.respostas.map((resposta: any) => ({
-        yes: resposta.answer ? 100 : 1,
-        no: resposta.answer ? 1 : 100,
-        questionsId: resposta.question.id,
-        entriesId: entry.id,
-      })),
+      data: body.respostas
+        .filter(
+          ({ answer }: { answer: boolean | "undef" }) => answer !== "undef"
+        )
+        .map((resposta: any) => ({
+          yes: resposta.answer ? 100 : 1,
+          no: resposta.answer ? 1 : 100,
+          questionsId: resposta.question.id,
+          entriesId: entry.id,
+        })),
     });
 
     return NextResponse.json({ ok: true });
