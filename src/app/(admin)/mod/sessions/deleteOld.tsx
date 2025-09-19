@@ -1,15 +1,25 @@
 "use client";
 
+import axios from "axios";
+import { useRouter } from "next/navigation";
 import React from "react";
 
 function DeleteOld() {
+  const router = useRouter();
+
   const [loading, setLoading] = React.useState(false);
 
   const handleClear = async () => {
     if (loading) return;
-    setLoading(true);
+    await axios.get("/api/mod/session/clear").then(() => {
+      router.refresh();
+    }).catch((err) => {
+      alert(err.response.data.error)
+    }).finally(() => {
+      setLoading(true);
+    })
   };
-
+  
   return (
     <div
       onClick={handleClear}

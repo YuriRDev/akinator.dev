@@ -15,7 +15,7 @@ function Delete({ id }: { id: string }) {
 
     setLoading(true);
     await axios
-      .delete(`/api/entry/${id}`)
+      .delete(`/api/mod/entry/${id}`)
       .then(() => {
         alert("Deletado com sucesso");
         router.refresh();

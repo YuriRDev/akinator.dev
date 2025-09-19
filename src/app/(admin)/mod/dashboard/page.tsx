@@ -7,16 +7,24 @@ const pages = [
     name: "Sessões",
   },
   {
+    href: "/mod/grid",
+    name: "Grid",
+  },
+  {
     href: "/mod/entries",
-    name: "Entries",
+    name: "Personagens",
   },
   {
     href: "/mod/newEntry",
-    name: "Nova Entrada",
+    name: "Novo Personagem",
   },
   {
-    href: "/mod/grid",
-    name: "Grid",
+    href: "/mod/questions",
+    name: "Perguntas",
+  },
+  {
+    href: "/mod/newQuestion",
+    name: "Nova Pergunta",
   },
 ];
 

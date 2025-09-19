@@ -1,6 +1,7 @@
 import { prisma } from "@/lib/prisma";
 import React from "react";
 import Delete from "./delete";
+import Request from "./request";
 
 export const dynamic = "force-dynamic";
 export const fetchCache = "force-no-store";
@@ -38,12 +39,7 @@ async function Page() {
           </p>
           <div className="grid grid-cols-3 w-full gap-3">
             {requests.map(({ id, newEntry }) => (
-              <div
-                key={id}
-                className="border-[#990008] border-3 cursor-pointer hover:opacity-80 hover:scale-105 transition-all bg-black/15 rounded-sm p-2 text-base flex w-full flex-col items-start"
-              >
-                <p className="text-sm">{newEntry}</p>
-              </div>
+              <Request key={id} id={id} name={newEntry} />
             ))}
           </div>
 

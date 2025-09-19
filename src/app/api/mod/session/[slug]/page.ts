@@ -1,13 +1,16 @@
 import { prisma } from "@/lib/prisma";
-import { NextResponse } from "next/server";
+import { NextRequest, NextResponse } from "next/server";
 
-export async function POST(req: Request) {
+export async function DELETE(
+  req: NextRequest,
+  { params }: { params: Promise<{ slug: string }> }
+) {
   try {
-    const body = await req.json();
+    const { slug } = await params;
 
-    await prisma.questionsEntries.delete({
+    await prisma.session.delete({
       where: {
-        id: body.id as number,
+        id: slug,
       },
     });
 

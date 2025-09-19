@@ -32,7 +32,7 @@ function Form({ questions }: FormProps) {
       if (loading) return;
       setLoading(true);
       await axios
-        .post("/api/entry", {
+        .post("/api/mod/entry", {
           name,
           description,
           photo,
