@@ -26,7 +26,7 @@ export const initialQuestion = async () => {
     },
   });
 
-  const totalQuestions = questions.length;
+  const entries = await prisma.entries.count({});
 
   const gain = questions
     .map(({ question, id, QuestionsEntries }) => {
@@ -34,9 +34,9 @@ export const initialQuestion = async () => {
       const no = QuestionsEntries.filter(({ yes, no }) => no > yes).length;
 
       const totalAnswers = yes + no;
+      const maxAnswer = yes >= no ? yes : no;
 
-      const gain =
-        (Math.abs(yes - no) / totalAnswers) * (totalAnswers / totalQuestions);
+      const gain = (maxAnswer / totalAnswers) * (totalAnswers / entries);
 
       return { question, id, gain };
     })
@@ -136,19 +136,14 @@ export const followUpQuestion = async (
     };
   });
 
-  const totalQuestions = questions.length;
-
   const gain = questions
     .map(({ question, id, QuestionsEntries }) => {
       const yes = QuestionsEntries.filter(({ yes, no }) => yes > no).length;
       const no = QuestionsEntries.filter(({ yes, no }) => no > yes).length;
       const totalAnswers = yes + no;
 
-      const isGainNull = yes == 0 || no == 0;
-
-      const gain = isGainNull
-        ? 0
-        : (Math.abs(yes - no) / (yes + no)) * (totalAnswers / totalQuestions);
+      const maxAnswer = yes >= no ? yes : no;
+      const gain = (maxAnswer / totalAnswers) * (totalAnswers / entries.length);
 
       return { question, id, gain, yes, no, total: yes + no };
     })
