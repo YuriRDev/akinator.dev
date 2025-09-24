@@ -33,10 +33,13 @@ export const initialQuestion = async () => {
       const yes = QuestionsEntries.filter(({ yes, no }) => yes > no).length;
       const no = QuestionsEntries.filter(({ yes, no }) => no > yes).length;
 
+      const isNoGain = yes == 0 || no == 0;
       const totalAnswers = yes + no;
       const maxAnswer = yes >= no ? yes : no;
 
-      const gain = (maxAnswer / totalAnswers) * (totalAnswers / entries);
+      const gain = isNoGain
+        ? 0
+        : (maxAnswer / totalAnswers) * (totalAnswers / entries);
 
       return { question, id, gain };
     })
@@ -142,8 +145,11 @@ export const followUpQuestion = async (
       const no = QuestionsEntries.filter(({ yes, no }) => no > yes).length;
       const totalAnswers = yes + no;
 
+      const isNoGain = yes == 0 || no == 0;
       const maxAnswer = yes >= no ? yes : no;
-      const gain = (maxAnswer / totalAnswers) * (totalAnswers / entries.length);
+      const gain = isNoGain
+        ? 0
+        : (maxAnswer / totalAnswers) * (totalAnswers / entries.length);
 
       return { question, id, gain, yes, no, total: yes + no };
     })

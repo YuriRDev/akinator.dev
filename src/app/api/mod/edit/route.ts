@@ -21,33 +21,24 @@ export async function POST(req: Request) {
 
     const { entryId, questionId, yes, no } = body.data;
 
-    const exists = await prisma.questionsEntries.findFirst({
+    await prisma.questionsEntries.upsert({
       where: {
-        entriesId: entryId,
-        questionsId: questionId,
-      },
-    });
-
-    if (!exists) {
-      await prisma.questionsEntries.create({
-        data: {
+        entriesId_questionsId: {
           entriesId: entryId,
           questionsId: questionId,
-          yes,
-          no,
         },
-      });
-    } else {
-      await prisma.questionsEntries.update({
-        where: {
-          id: exists.id,
-        },
-        data: {
-          yes,
-          no,
-        },
-      });
-    }
+      },
+      update: {
+        yes,
+        no,
+      },
+      create: {
+        entriesId: entryId,
+        questionsId: questionId,
+        yes,
+        no,
+      },
+    });
 
     return NextResponse.json({ ok: true });
   } catch (err) {

@@ -26,7 +26,6 @@ model Entries {
 model QuestionsEntries {
   id Int @id @default(autoincrement())
 
-  // Default should be 1 for Laplace noise
   yes     Int @default(1)
   no      Int @default(1)
   unknown Int @default(1)
@@ -35,6 +34,8 @@ model QuestionsEntries {
   question    Questions @relation(fields: [questionsId], references: [id], onDelete: Cascade)
   questionsId Int
   entriesId   String
+
+   @@unique([entriesId, questionsId])
 }
 
 enum Role {
