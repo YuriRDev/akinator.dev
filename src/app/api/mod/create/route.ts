@@ -9,28 +9,33 @@ const zBody = z.object({
   password: z.string().max(100),
 });
 
+// During prod, this route should be disabled. Obviously.
 export async function POST(req: Request) {
-  try {
-    const body = zBody.safeParse(await req.json());
-    if (body.error)
-      return NextResponse.json(
-        { error: "Parâmetros inválidos" },
-        { status: 400 }
-      );
+  return NextResponse.json(
+    { error: "Mod creation is disabled." },
+    { status: 403 }
+  );
+  // try {
+  //   const body = zBody.safeParse(await req.json());
+  //   if (body.error)
+  //     return NextResponse.json(
+  //       { error: "Parâmetros inválidos" },
+  //       { status: 400 }
+  //     );
 
-    await prisma.mods.create({
-      data: {
-        username: body.data.username,
-        hash: bcrypt.hashSync(body.data.password, 5),
-      },
-    });
+  //   await prisma.mods.create({
+  //     data: {
+  //       username: body.data.username,
+  //       hash: bcrypt.hashSync(body.data.password, 5),
+  //     },
+  //   });
 
-    return NextResponse.json({ ok: true });
-  } catch (err) {
-    console.log(err);
-    return NextResponse.json(
-      { error: "Internal Server Error" },
-      { status: 500 }
-    );
-  }
+  //   return NextResponse.json({ ok: true });
+  // } catch (err) {
+  //   console.log(err);
+  //   return NextResponse.json(
+  //     { error: "Internal Server Error" },
+  //     { status: 500 }
+  //   );
+  // }
 }

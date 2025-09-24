@@ -68,7 +68,7 @@ function StartGame({
             <a href="https://github.com/YuriRDev/akinator.dev" target="_blank" className="hover:scale-110 transition-all">
               <GitHubIcon className="size-7" />
             </a>
-            <a href="https://www.youtube.com/@YuriRDev" target="_blank" className="hover:scale-110 transition-all">
+            <a href="https://youtu.be/lG3GQN1M6d4" target="_blank" className="hover:scale-110 transition-all">
               <YoutubeIcon className="size-8 text-black" />
             </a>
             <a href="https://www.twitter.com/YuriRDev" target="_blank" className="hover:scale-110 transition-all">
