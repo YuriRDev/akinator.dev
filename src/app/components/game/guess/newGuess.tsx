@@ -23,7 +23,7 @@ function NewGuess({
       .then(async (data) => {
         if (data.data.length == 0) {
           await axios
-            .post("/api/game/answer", {
+            .post("/api/game/guess", {
               sessionId,
               answer: guess,
             })

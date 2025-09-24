@@ -46,6 +46,8 @@ export async function POST(req: Request) {
           newEntry: answer,
         },
       });
+
+      return NextResponse.json({ ok: true });
     }
 
     const sessionSteps = session.steps as {
