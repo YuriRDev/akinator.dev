@@ -13,6 +13,7 @@ const zBody = z.object({
 
 // HAHA LOL, Don't tell anyone, but this route is
 // 100% vulnerable for race condition. But who cares?
+// i, i fixed it >.<
 export async function POST(req: Request) {
   try {
     const body = zBody.safeParse(await req.json());
@@ -26,18 +27,19 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: "Invalid Params" }, { status: 400 });
     }
 
-    const session = await prisma.session.findFirst({
-      where: {
-        id: sessionId,
-        status: "INPROGRESS",
-      },
-    });
+    return await prisma.$transaction(async (tx) => {
+      const session = await tx.session.findFirst({
+        where: {
+          id: sessionId,
+          status: "INPROGRESS",
+        },
+      });
     if (!session)
       return NextResponse.json({ error: "Invalid session" }, { status: 400 });
 
     // If `answer` is provided, it means the user is adding a new entry.
     if (answer) {
-      await prisma.session.update({
+      await tx.session.update({
         where: {
           id: sessionId,
         },
@@ -59,7 +61,7 @@ export async function POST(req: Request) {
     // we simply get the "general" entryId and to the verifications
     // all together.
     const entryId = id ? id : sessionSteps.possible[index!].id;
-    const entry = await prisma.entries.findUnique({
+    const entry = await tx.entries.findUnique({
       where: {
         id: entryId,
       },
@@ -68,7 +70,7 @@ export async function POST(req: Request) {
     // None of the next steps need the session anymore,
     // if we want to add some analytics, this should be usefull,
     // but not right now...
-    await prisma.session.delete({
+    await tx.session.delete({
       where: {
         id: sessionId,
       },
@@ -82,7 +84,7 @@ export async function POST(req: Request) {
       );
     }
 
-    const entryQuestions = await prisma.questionsEntries.findMany({
+    const entryQuestions = await tx.questionsEntries.findMany({
       where: {
         entriesId: entry.id,
       },
@@ -92,35 +94,38 @@ export async function POST(req: Request) {
       return NextResponse.json({ ok: true });
 
     // Adjust weights.
-    sessionSteps.steps
-      .filter(({ answer }) => answer == "yes" || answer == "no")
-      .forEach(async ({ answer, questionId }) => {
-        await prisma.questionsEntries.upsert({
-          where: {
-            entriesId_questionsId: {
-              entriesId: entry.id,
-              questionsId: questionId,
-            },
-          },
-          update: {
-            yes: {
-              increment: answer == "yes" ? 1 : 0,
-            },
-            no: {
-              increment: answer == "no" ? 1 : 0,
-            },
-          },
-          create: {
+    await Promise.all(
+  sessionSteps.steps
+    .filter(({ answer }) => answer == "yes" || answer == "no")
+    .map(({ answer, questionId }) => 
+      tx.questionsEntries.upsert({
+        where: {
+          entriesId_questionsId: {
             entriesId: entry.id,
             questionsId: questionId,
-            yes: answer == "yes" ? 2 : 1,
-            no: answer == "no" ? 2 : 1,
           },
-        });
-      });
+        },
+        update: {
+          yes: {
+            increment: answer == "yes" ? 1 : 0,
+          },
+          no: {
+            increment: answer == "no" ? 1 : 0,
+          },
+        },
+        create: {
+          entriesId: entry.id,
+          questionsId: questionId,
+          yes: answer == "yes" ? 2 : 1,
+          no: answer == "no" ? 2 : 1,
+        },
+      })
+    )
+);
 
     return NextResponse.json({ ok: true });
-  } catch (err) {
+    });  
+  } catch (err) {  
     return NextResponse.json(
       { error: "Internal Server Error" },
       { status: 500 }
